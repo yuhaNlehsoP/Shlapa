@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+        }
+
+        #svg-layer, #canvas-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        button {
+            position: absolute;
+            top: 550px;
+            left: 315px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button onclick="toggleLight()">Включить/Выключить свет</button>
+        <svg id="svg-layer" width="800" height="600">
+            <!-- Фон (можно заменить на изображение) -->
+            <rect width="100%" height="100%" fill="#2a2a2a" />
+
+            <!-- Тротуар -->
+            <rect x="0" y="500" width="800" height="100" fill="#4a4a4a" />
+
+            <!-- Фонарный столб -->
+            <rect x="395" y="100" width="10" height="400" fill="#666" />
+
+            <!-- Головка фонаря -->
+            <path d="M370 100 L430 100 L420 150 L380 150 Z" fill="#888" />
+
+            <!-- Основание столба -->
+            <circle cx="400" cy="500" r="10" fill="#777" />
+        </svg>
+        <canvas id="canvas-layer" width="800" height="600"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas-layer');
+        const ctx = canvas.getContext('2d');
+        let isLightOn = false;
+        let animationFrameId = null;
+
+        // Координаты источника света
+        const lightPosition = {x: 400, y: 125};
+
+        function drawLight(opacity) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Рисуем свет
+            const gradient = ctx.createRadialGradient(
+                lightPosition.x, lightPosition.y, 0,
+                lightPosition.x, lightPosition.y, 150
+            );
+            gradient.addColorStop(0, `rgba(255, 255, 200, ${opacity})`);
+            gradient.addColorStop(1, 'rgba(255, 255, 200, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(lightPosition.x, lightPosition.y, 150, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Рисуем тень
+            ctx.fillStyle = `rgba(0, 0, 0, ${opacity * 0.2})`;
+            ctx.beginPath();
+            ctx.ellipse(lightPosition.x, 550, 120, 40, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function animate() {
+            const opacity = 0.5 + Math.sin(Date.now() / 200) * 0.5;
+            drawLight(opacity);
+            animationFrameId = requestAnimationFrame(animate);
+        }
+
+        function toggleLight() {
+            isLightOn = !isLightOn;
+            if(isLightOn) {
+                animate();
+            } else {
+                cancelAnimationFrame(animationFrameId);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+    </script>
+</body>
+</html>
